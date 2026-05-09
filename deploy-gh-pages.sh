@@ -2,21 +2,21 @@
 
 set -euo pipefail
 
-SOURCE_DIR="${1:-${SOURCE_DIR:-}}"
+BUILD_DIR="${1:-${BUILD_DIR:-${SOURCE_DIR:-}}}"
 WORKSPACE_DIR="${GITHUB_WORKSPACE:-/workspace}"
 TARGET_BRANCH="${TARGET_BRANCH:-gh-pages}"
 COMMIT_MESSAGE="${COMMIT_MESSAGE:-Auto deploy to gh-pages}"
 GIT_USER_NAME="${GIT_USER_NAME:-${GITHUB_ACTOR:-github-actions[bot]}}"
 GIT_USER_EMAIL="${GIT_USER_EMAIL:-${GITHUB_ACTOR:-github-actions[bot]}@users.noreply.github.com}"
 
-if [[ -z "$SOURCE_DIR" ]]; then
-  echo "Usage: deploy-gh-pages <source-dir>"
-  echo "Or set SOURCE_DIR."
+if [[ -z "$BUILD_DIR" ]]; then
+  echo "Usage: deploy-gh-pages <build-dir>"
+  echo "Or set BUILD_DIR."
   exit 1
 fi
 
-if [[ ! -d "$SOURCE_DIR" ]]; then
-  echo "Source directory does not exist: $SOURCE_DIR"
+if [[ ! -d "$BUILD_DIR" ]]; then
+  echo "Build directory does not exist: $BUILD_DIR"
   exit 1
 fi
 
@@ -36,10 +36,10 @@ fi
 WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "$WORK_DIR"' EXIT
 
-echo "==> Deploy source: $SOURCE_DIR"
+echo "==> Deploy build directory: $BUILD_DIR"
 echo "==> Target branch: $TARGET_BRANCH"
 
-cp -a "$SOURCE_DIR"/. "$WORK_DIR"/
+cp -a "$BUILD_DIR"/. "$WORK_DIR"/
 cd "$WORK_DIR"
 
 git config --global --add safe.directory "*"
